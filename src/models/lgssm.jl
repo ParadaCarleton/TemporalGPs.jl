@@ -232,7 +232,8 @@ end
     A, _, _ = get_fields(prior)
     mf, Pf = get_fields(xf)
     mp, Pp = get_fields(xp)
-    U = cholesky(Symmetric(Pp + ident_eps(1e-10))).U
+    # Scale the jitter with each state's own variance, so it stays small beside precise data.
+    U = cholesky(Symmetric(Pp + 1e-12 * Diagonal(Pp))).U
     Gt = U \ (U' \ (A * Pf))
     return SmallOutputLGC(_collect(Gt'), mf - Gt'mp, _compute_Pf(Pf, U * Gt))
 end
